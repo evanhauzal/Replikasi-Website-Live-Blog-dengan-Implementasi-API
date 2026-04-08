@@ -47,15 +47,20 @@ export default function LiveBlogFeed() {
 
   return (
     <main style={styles.page}>
+      <style>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+        [data-pulse] { animation: pulse 2s infinite; }
+      `}</style>
       <div style={styles.container}>
         <div style={styles.headerCard}>
-          <div>
-            <div style={styles.headerTitleWrap}>
-              <span style={styles.headerIcon}></span>
-              <h1 style={styles.headerTitle}>Live Blog Feed</h1>
-            </div>
+          <div style={styles.headerTitleWrap}>
+            <span style={styles.headerIcon}></span>
+            <h1 style={styles.headerTitle}>Tugas Infra Evan</h1>
             <p style={styles.headerSubtitle}>
-              Modul Praktikum Mahasiswa - Real-time Updates
+              Modul Praktikum Mahasiswa
             </p>
           </div>
           <div style={styles.liveIndicator}>
@@ -64,47 +69,48 @@ export default function LiveBlogFeed() {
           </div>
         </div>
 
-        <div style={styles.statsRow}>
-          <div style={styles.statCard}>
-            <div>
-              <p style={styles.statLabel}>Total Blogs</p>
-              <h2 style={styles.statValue}>{totalBlogs}</h2>
+        <div style={styles.mainContent}>
+          <div style={styles.statsRow}>
+            <div style={styles.statCard}>
+              <div>
+                <p style={styles.statLabel}>Total Blogs</p>
+                <h2 style={styles.statValue}>{totalBlogs}</h2>
+              </div>
+              <div style={{ ...styles.statIconBox }}></div>
             </div>
-            <div style={{ ...styles.statIconBox }}></div>
+
+            <div style={styles.statCard}>
+              <div>
+                <p style={styles.statLabel}>Active Authors</p>
+                <h2 style={{ ...styles.statValue, color: "#10b981" }}>
+                  {uniqueAuthors}
+                </h2>
+              </div>
+              <div style={{ ...styles.statIconBox }}></div>
+            </div>
+
+            <div style={styles.statCard}>
+              <div>
+                <p style={styles.statLabel}>Last Update</p>
+                <h2 style={styles.statValue}>{currentTime}</h2>
+              </div>
+              <div style={{ ...styles.statIconBox }}></div>
+            </div>
           </div>
 
-          <div style={styles.statCard}>
-            <div>
-              <p style={styles.statLabel}>Active Authors</p>
-              <h2 style={{ ...styles.statValue, color: "#10b981" }}>
-                {uniqueAuthors}
-              </h2>
+          {latestBlog && (
+            <div style={styles.notificationBar}>
+              <div style={styles.notificationLeft}>
+                <span></span>
+                <span>
+                  NIM <strong>{latestBlog.author_nim}</strong> memperbarui blog: "{latestBlog.judul}"
+                </span>
+              </div>
+              <span style={styles.notificationTime}>{currentTime}</span>
             </div>
-            <div style={{ ...styles.statIconBox }}></div>
-          </div>
+          )}
 
-          <div style={styles.statCard}>
-            <div>
-              <p style={styles.statLabel}>Last Update</p>
-              <h2 style={styles.statValue}>{currentTime}</h2>
-            </div>
-            <div style={{ ...styles.statIconBox }}></div>
-          </div>
-        </div>
-
-        {latestBlog && (
-          <div style={styles.notificationBar}>
-            <div style={styles.notificationLeft}>
-              <span></span>
-              <span>
-                NIM <strong>{latestBlog.author_nim}</strong> memperbarui blog: "{latestBlog.judul}"
-              </span>
-            </div>
-            <span style={styles.notificationTime}>{currentTime}</span>
-          </div>
-        )}
-
-        <div style={styles.grid}>
+          <div style={styles.grid}>
           {blogs.map((blog, index) => (
             <div key={blog.id || index} style={styles.blogCard}>
               <div style={styles.cardHeader}>{blog.judul}</div>
@@ -140,6 +146,7 @@ export default function LiveBlogFeed() {
             </div>
           ))}
         </div>
+        </div>
       </div>
     </main>
   );
@@ -148,101 +155,158 @@ export default function LiveBlogFeed() {
 const styles = {
   page: {
     minHeight: "100vh",
-    backgroundColor: "#eef2f6",
-    padding: "32px 24px",
+    background: "linear-gradient(135deg, #f5f3ff 0%, #fef3f0 50%, #f0f9ff 100%)",
+    padding: "0",
     fontFamily: "system-ui, -apple-system, sans-serif",
+    display: "flex",
   },
   container: {
-    maxWidth: "1200px",
-    margin: "0 auto",
+    display: "flex",
+    width: "100%",
+    height: "100vh",
   },
   headerCard: {
-    backgroundColor: "#ffffff",
-    padding: "24px 32px",
-    borderRadius: "12px",
+    background: "rgba(255, 255, 255, 0.7)",
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
+    padding: "40px 32px",
+    borderRadius: "0",
     display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "24px",
-    boxShadow: "0 2px 10px rgba(0,0,0,0.03)",
+    flexDirection: "column" as const,
+    justifyContent: "flex-start",
+    alignItems: "flex-start",
+    width: "300px",
+    minWidth: "300px",
+    boxShadow: "8px 0 32px 0 rgba(26, 26, 46, 0.12)",
+    border: "1px solid rgba(212, 175, 55, 0.2)",
+    borderRight: "1px solid rgba(212, 175, 55, 0.2)",
+    gap: "20px",
   },
   headerTitleWrap: {
     display: "flex",
-    alignItems: "center",
+    flexDirection: "column" as const,
+    alignItems: "flex-start",
     gap: "12px",
-    marginBottom: "8px",
+    marginBottom: "20px",
+    width: "100%",
   },
   headerIcon: {
-    fontSize: "28px",
+    fontSize: "48px",
   },
   headerTitle: {
-    fontSize: "28px",
-    fontWeight: "bold",
-    color: "#6d28d9",
+    fontSize: "24px",
+    fontWeight: "700",
+    background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    backgroundClip: "text",
     margin: 0,
+    lineHeight: "1.3",
   },
   headerSubtitle: {
-    fontSize: "14px",
-    color: "#6b7280",
-    margin: 0,
+    fontSize: "12px",
+    color: "#1a1a2e",
+    margin: "0",
+    opacity: 0.7,
   },
   liveIndicator: {
     display: "flex",
     alignItems: "center",
     gap: "8px",
-    color: "#10b981",
-    fontWeight: "bold",
-    fontSize: "14px",
-    letterSpacing: "0.5px",
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: "12px",
+    letterSpacing: "0.8px",
+    background: "linear-gradient(135deg, #00d4ff 0%, #0099cc 100%)",
+    paddingLeft: "12px",
+    paddingRight: "14px",
+    paddingTop: "8px",
+    paddingBottom: "8px",
+    borderRadius: "50px",
+    textTransform: "uppercase",
+    boxShadow: "0 4px 15px rgba(0, 212, 255, 0.3)",
+    width: "100%",
+    justifyContent: "center",
+    marginTop: "auto",
   },
   liveDot: {
-    width: "10px",
-    height: "10px",
-    backgroundColor: "#10b981",
+    width: "8px",
+    height: "8px",
+    backgroundColor: "#ffffff",
     borderRadius: "50%",
+    animation: "pulse 2s infinite",
+  },
+  mainContent: {
+    flex: 1,
+    overflow: "auto",
+    padding: "40px 32px",
   },
   statsRow: {
-    display: "flex",
-    gap: "24px",
-    marginBottom: "24px",
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+    gap: "20px",
+    marginBottom: "28px",
   },
   statCard: {
-    flex: 1,
-    backgroundColor: "#ffffff",
+    background: "rgba(255, 255, 255, 0.65)",
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
     padding: "20px 24px",
-    borderRadius: "12px",
+    borderRadius: "16px",
     display: "flex",
+    flexDirection: "column" as const,
     justifyContent: "space-between",
-    alignItems: "center",
-    boxShadow: "0 2px 10px rgba(0,0,0,0.03)",
+    alignItems: "flex-start",
+    boxShadow: "0 8px 32px 0 rgba(26, 26, 46, 0.1)",
+    border: "1px solid rgba(212, 175, 55, 0.2)",
+    transition: "all 0.3s ease",
+    cursor: "pointer",
   },
   statLabel: {
     fontSize: "13px",
-    color: "#6b7280",
-    margin: "0 0 8px 0",
+    color: "#1a1a2e",
+    margin: "0 0 10px 0",
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
   },
   statValue: {
-    fontSize: "28px",
-    fontWeight: "bold",
-    color: "#8b5cf6",
+    fontSize: "32px",
+    fontWeight: "700",
+    background: "linear-gradient(135deg, #d4af37 0%, #f5d76e 100%)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    backgroundClip: "text",
     margin: 0,
   },
   statIconBox: {
     width: "48px",
     height: "48px",
-    borderRadius: "50%",
+    borderRadius: "12px",
+    background: "rgba(212, 175, 55, 0.15)",
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+    border: "1px solid rgba(212, 175, 55, 0.3)",
+    alignSelf: "flex-end",
   },
   notificationBar: {
-    backgroundColor: "#f0fdf4",
-    borderLeft: "4px solid #10b981",
-    padding: "16px 24px",
-    borderRadius: "8px",
+    background: "rgba(0, 212, 255, 0.15)",
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
+    borderLeft: "5px solid #00d4ff",
+    padding: "16px 20px",
+    borderRadius: "12px",
     display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: "column" as const,
+    justifyContent: "flex-start",
+    alignItems: "flex-start",
     marginBottom: "24px",
-    color: "#374151",
-    fontSize: "14px",
+    color: "#0099cc",
+    fontSize: "13px",
+    fontWeight: "500",
+    border: "1px solid rgba(0, 212, 255, 0.3)",
+    boxShadow: "0 8px 32px 0 rgba(0, 212, 255, 0.1)",
+    gap: "8px",
   },
   notificationLeft: {
     display: "flex",
@@ -250,88 +314,104 @@ const styles = {
     alignItems: "center",
   },
   notificationTime: {
-    color: "#9ca3af",
+    color: "#00d4ff",
     fontSize: "12px",
+    fontWeight: "600",
   },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(3, 1fr)",
+    gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
     gap: "24px",
   },
   blogCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
+    backgroundColor: "rgba(255, 255, 255, 0.6)",
+    backdropFilter: "blur(20px)",
+    WebkitBackdropFilter: "blur(20px)",
+    borderRadius: "18px",
     overflow: "hidden",
-    boxShadow: "0 4px 15px rgba(0,0,0,0.04)",
+    boxShadow: "0 8px 32px 0 rgba(26, 26, 46, 0.12)",
     display: "flex",
     flexDirection: "column" as const,
+    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+    border: "1px solid rgba(212, 175, 55, 0.2)",
   },
   cardHeader: {
-    backgroundColor: "#8b5cf6",
+    background: "linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 100%)",
     color: "#ffffff",
-    padding: "16px 24px",
+    padding: "20px 28px",
     fontSize: "18px",
-    fontWeight: "bold",
+    fontWeight: "700",
+    minHeight: "65px",
+    display: "flex",
+    alignItems: "center",
   },
   cardBody: {
-    padding: "20px 24px",
+    padding: "28px",
     display: "flex",
     flexDirection: "column" as const,
-    gap: "20px",
+    gap: "24px",
     flex: 1,
+    background: "rgba(255, 255, 255, 0.3)",
   },
   cardContent: {
     fontSize: "14px",
-    color: "#4b5563",
+    color: "#1a1a2e",
     margin: 0,
-    minHeight: "40px",
-    lineHeight: "1.5",
+    minHeight: "50px",
+    lineHeight: "1.6",
   },
   cardFooter: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    borderTop: "1px solid #f3f4f6",
-    paddingTop: "16px",
+    borderTop: "1px solid rgba(212, 175, 55, 0.15)",
+    paddingTop: "20px",
   },
   authorInfo: {
     display: "flex",
     alignItems: "center",
-    gap: "12px",
+    gap: "14px",
   },
   avatar: {
-    width: "36px",
-    height: "36px",
+    width: "40px",
+    height: "40px",
     borderRadius: "50%",
-    backgroundColor: "#ede9fe",
-    color: "#6d28d9",
+    background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
+    color: "#d4af37",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    fontWeight: "bold",
-    fontSize: "14px",
+    fontWeight: "700",
+    fontSize: "16px",
+    boxShadow: "0 4px 15px rgba(26, 26, 46, 0.3)",
   },
   authorName: {
     margin: 0,
     fontSize: "13px",
-    fontWeight: "bold",
-    color: "#1f2937",
+    fontWeight: "700",
+    color: "#1a1a2e",
   },
   authorNim: {
     margin: 0,
-    fontSize: "11px",
-    color: "#6b7280",
+    fontSize: "12px",
+    color: "#1a1a2e",
   },
   classTag: {
-    backgroundColor: "#eff6ff",
-    color: "#3b82f6",
-    padding: "4px 10px",
-    borderRadius: "16px",
+    background: "rgba(0, 212, 255, 0.15)",
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+    color: "#0099cc",
+    padding: "6px 14px",
+    borderRadius: "20px",
     fontSize: "11px",
-    fontWeight: "bold",
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+    border: "1px solid rgba(0, 212, 255, 0.3)",
   },
   timestamp: {
     fontSize: "11px",
-    color: "#9ca3af",
+    color: "#1a1a2e",
+    fontWeight: "500",
   },
 };
